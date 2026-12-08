@@ -152,7 +152,8 @@ export function drawPlayers(ctx, match) {
 
 function drawPlayer(ctx, match, p) {
   const isControlled = match.controlled === p;
-  const isReceiver = match.ball.target === p;
+  const isReceiver = match.ball.target === p
+    || (match.passBall && match.passBall.target === p);
   ctx.save();
   // Selection ring.
   if (isControlled || isReceiver) {

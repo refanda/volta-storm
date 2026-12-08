@@ -66,8 +66,9 @@ export function buildScene(name) {
     return { screen: 'trophy', match, formationId: 'volt-2-1-1', cupWon: true };
   }
 
-  // Cover: mid-match, a shot on goal in flight with its trail, the keeper
-  // diving, 2-1 to Volta FC at 78:41, rain and floodlights, stands full.
+  // Cover: mid-match, a through-pass rolling to the striker whose shot
+  // on goal is already away with its trail, the keeper diving, 2-1 to
+  // Volta FC at 78:41, rain and floodlights, stands full.
   const match = createMatch(0, 'volt-2-1-1');
   match.scoreHome = 2;
   match.scoreAway = 1;
@@ -113,7 +114,7 @@ export function buildScene(name) {
   match.gust = 1;
   logEvent(match, 'GOAL! Lena Bolt scores for Volta FC!');
   logEvent(match, 'Dara Spark shoots — the keeper dives!');
-  logEvent(match, 'A gust blows across the pitch!');
+  logEvent(match, 'Lena Bolt threads the pass through!');
   // Spread the outfield players into a believable mid-match shape.
   const spots = [
     [0.42, 0.30], [0.46, 0.72], [0.55, 0.62], [0.70, 0.60],
@@ -132,12 +133,31 @@ export function buildScene(name) {
     p.stamina = [80, 76, 69, 58][i];
   });
   // The striker who just hit the shot, placed last so the spread above
-  // cannot move him: he stands at the start of the ball's trail, ringed
-  // as the controlled player, so shooter + streak + ball + diving
-  // keeper read as one action.
+  // cannot move him: he stands at the start of the ball's trail, so
+  // shooter + streak + ball + diving keeper read as one action.
   shooter.x = PITCH.x + PITCH.w - 470;
   shooter.y = PITCH.y + PITCH.h / 2 - 50;
-  match.controlled = shooter;
+  // The move's first beat (V4): Lena Bolt, the midfield playmaker, has
+  // just threaded the through-ball the shot came from. She is placed
+  // after the spread too, in open pitch left of the centre circle and
+  // ringed as the controlled player; a ground ball is frozen mid-pass
+  // between her and the shooter, who wears the white receiver ring, so
+  // pass -> shot reads as one sequence across the frame.
+  const passer = match.home.players[3];
+  passer.x = PITCH.x + 320;
+  passer.y = PITCH.y + PITCH.h / 2 + 50;
+  match.controlled = passer;
+  match.passBall = {
+    x: PITCH.x + 424, y: PITCH.y + PITCH.h / 2 - 5, z: 0,
+    vx: 319, vy: -168, vz: 0,
+    trail: [
+      { x: PITCH.x + 358, y: PITCH.y + PITCH.h / 2 + 30, z: 0, t: 0.22 },
+      { x: PITCH.x + 381, y: PITCH.y + PITCH.h / 2 + 18, z: 0, t: 0.2 },
+      { x: PITCH.x + 402, y: PITCH.y + PITCH.h / 2 + 7, z: 0, t: 0.18 },
+      { x: PITCH.x + 415, y: PITCH.y + PITCH.h / 2, z: 0, t: 0.16 },
+    ],
+    target: shooter,
+  };
   return { screen: 'match', match, formationId: 'volt-2-1-1' };
 }
 

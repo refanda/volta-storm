@@ -243,7 +243,14 @@ export function scoreGoal(match, team) {
 }
 
 export function drawBall(ctx, match) {
-  const ball = match.ball;
+  // A staged through-ball (screenshot scenes only) is drawn first, in the
+  // same visual language as the real ball, so a pass that travels reads
+  // as the first beat of the move the shot finishes.
+  if (match.passBall) drawBallSprite(ctx, match.passBall);
+  drawBallSprite(ctx, match.ball);
+}
+
+function drawBallSprite(ctx, ball) {
   const speed = Math.hypot(ball.vx, ball.vy);
   const fast = speed > 260 || ball.z > 0;
   // Trail: one connected streak from the oldest trail point to the ball,

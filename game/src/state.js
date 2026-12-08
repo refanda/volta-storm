@@ -66,6 +66,7 @@ export function createMatch(roundIndex, formationId) {
     banner: null, // { text, sub, t }
     shootout: null,
     controlled: null, // the home player the human drives
+    passBall: null, // a second ball mid-pass, staged scenes only (null in play)
     kickoffTeam: 'home',
   };
 }
