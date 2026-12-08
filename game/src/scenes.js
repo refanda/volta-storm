@@ -158,6 +158,17 @@ export function buildScene(name) {
     ],
     target: shooter,
   };
+  // The pressure on the pass (V5): the nearest Ember midfielder steps
+  // up to close Lena down as she releases the ball, so the pass is
+  // played under pressure. He is placed after the away spread in the
+  // open pitch below-right of her — clear of the pass streak — and
+  // lunges toward her (the press field drawPlayer renders as a
+  // stretched body with a smear, the keeper-dive language). The
+  // pass -> shot sequence itself is untouched.
+  const presser = match.away.players[2];
+  presser.x = PITCH.x + 375;
+  presser.y = PITCH.y + PITCH.h / 2 + 80;
+  presser.press = { x: passer.x, y: passer.y };
   return { screen: 'match', match, formationId: 'volt-2-1-1' };
 }
 

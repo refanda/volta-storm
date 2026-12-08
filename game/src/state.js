@@ -25,6 +25,7 @@ export function makePlayer(club, squadEntry, spot, attackingRight) {
     hasBall: false,
     dive: 0, // goalkeeper dive animation, -1 / 0 / +1
     diveT: 0,
+    press: null, // staged pressing lunge toward a point {x, y}; live play never sets it
   };
 }
 
@@ -107,12 +108,12 @@ export function resetKickoff(match, teamId) {
   match.home.players.forEach((p, i) => {
     p.x = PITCH.x + spotsHome[i].x * PITCH.w;
     p.y = PITCH.y + spotsHome[i].y * PITCH.h;
-    p.vx = 0; p.vy = 0; p.hasBall = false; p.dive = 0; p.diveT = 0;
+    p.vx = 0; p.vy = 0; p.hasBall = false; p.dive = 0; p.diveT = 0; p.press = null;
   });
   match.away.players.forEach((p, i) => {
     p.x = PITCH.x + (1 - spotsAway[i].x) * PITCH.w;
     p.y = PITCH.y + spotsAway[i].y * PITCH.h;
-    p.vx = 0; p.vy = 0; p.hasBall = false; p.dive = 0; p.diveT = 0;
+    p.vx = 0; p.vy = 0; p.hasBall = false; p.dive = 0; p.diveT = 0; p.press = null;
   });
   const striker = teamId === 'home' ? match.home.players[4] : match.away.players[4];
   striker.x = cx - (teamId === 'home' ? 14 : -14);

@@ -169,12 +169,28 @@ function drawPlayer(ctx, match, p) {
   const diving = p.dive !== 0;
   const dx = diving ? p.dive * 24 : 0;
   const dy = diving ? 12 : 0;
-  const cx = p.x + dx;
-  const cy = p.y + dy;
+  // Pressing lunge: a staged presser closing down the player he is
+  // pressing — the body shifts and stretches toward the target with a
+  // smear behind it, the same motion language as the keeper's dive,
+  // so the press reads at a glance. Live play never sets press.
+  const pressing = !diving && !!p.press;
+  let ux = 0;
+  let uy = 0;
+  let pressAngle = 0;
+  if (pressing) {
+    const vx = p.press.x - p.x;
+    const vy = p.press.y - p.y;
+    const len = Math.hypot(vx, vy) || 1;
+    ux = vx / len;
+    uy = vy / len;
+    pressAngle = Math.atan2(uy, ux);
+  }
+  const cx = p.x + dx + (pressing ? ux * 7 : 0);
+  const cy = p.y + dy + (pressing ? uy * 7 : 0);
   // Shadow under the body.
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 10, diving ? 20 : 12, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 10, diving ? 20 : pressing ? 16 : 12, 5, 0, 0, Math.PI * 2);
   ctx.fill();
   // Motion smear behind a diving keeper.
   if (diving) {
@@ -185,12 +201,22 @@ function drawPlayer(ctx, match, p) {
     ctx.fill();
     ctx.globalAlpha = 1;
   }
-  // Disc (stretched when diving) with shirt number.
+  // Motion smear behind a lunging presser.
+  if (pressing) {
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath();
+    ctx.ellipse(p.x - ux * 10, p.y - uy * 10 + 3, 15, 7, pressAngle, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // Disc (stretched when diving, lunging when pressing) with number.
   ctx.fillStyle = p.color;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2;
   ctx.beginPath();
   if (diving) ctx.ellipse(cx, cy, 24, 10, 0, 0, Math.PI * 2);
+  else if (pressing) ctx.ellipse(cx, cy, 17, 11, pressAngle, 0, Math.PI * 2);
   else ctx.arc(cx, cy, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
