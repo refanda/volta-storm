@@ -254,16 +254,16 @@ export function drawTacticsScreen(ctx, match, formationId) {
   ctx.font = '900 44px system-ui, sans-serif';
   ctx.fillText('STORM CUP', VIEW_W / 2, 84);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.font = 'bold 26px system-ui, sans-serif';
   ctx.fillText(`${round.name}  —  Volta FC vs ${oppClub.name}`, VIEW_W / 2, 126);
-  ctx.font = '17px system-ui, sans-serif';
+  ctx.font = '18px system-ui, sans-serif';
   ctx.fillStyle = '#cbd5e1';
   ctx.fillText(round.blurb, VIEW_W / 2, 156);
 
   // Bracket: all five clubs, three rounds.
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 18px system-ui, sans-serif';
+  ctx.font = 'bold 20px system-ui, sans-serif';
   ctx.fillText('THE BRACKET', 120, 200);
   const bracket = [
     { label: 'Quarter-Final', a: 'Volta FC', b: 'Ember Rovers', done: match.roundIndex > 0 },
@@ -271,50 +271,51 @@ export function drawTacticsScreen(ctx, match, formationId) {
     { label: 'The Final', a: 'Volta FC', b: 'Storm Kings', done: false },
   ];
   bracket.forEach((row, i) => {
-    const y = 226 + i * 46;
+    const y = 226 + i * 58;
     ctx.fillStyle = i === match.roundIndex ? 'rgba(20,184,166,0.25)' : 'rgba(255,255,255,0.06)';
-    roundRect(ctx, 120, y, 460, 38, 8);
+    roundRect(ctx, 120, y, 520, 46, 8);
     ctx.fill();
     ctx.fillStyle = row.done ? '#4ade80' : '#ffffff';
-    ctx.font = 'bold 16px system-ui, sans-serif';
-    ctx.fillText(`${row.done ? '✓ ' : ''}${row.label}:  ${row.a} vs ${row.b}`, 136, y + 24);
+    ctx.font = 'bold 21px system-ui, sans-serif';
+    ctx.fillText(`${row.done ? '✓ ' : ''}${row.label}:  ${row.a} vs ${row.b}`, 136, y + 30);
   });
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '15px system-ui, sans-serif';
-  ctx.fillText('Also in the cup: Harbour Lights', 120, 226 + 3 * 46 + 6);
+  ctx.font = '16px system-ui, sans-serif';
+  ctx.fillText('Also in the cup: Harbour Lights', 120, 226 + 3 * 58 + 10);
 
   // Formation choice.
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 18px system-ui, sans-serif';
+  ctx.font = 'bold 20px system-ui, sans-serif';
   ctx.fillText('CHOOSE YOUR FORMATION', 700, 200);
   const buttons = [];
   FORMATIONS.forEach((f, i) => {
-    const y = 226 + i * 78;
+    const y = 226 + i * 84;
     const selected = f.id === formationId;
     ctx.fillStyle = selected ? '#14b8a6' : 'rgba(255,255,255,0.08)';
-    roundRect(ctx, 700, y, 440, 66, 10);
+    roundRect(ctx, 700, y, 440, 72, 10);
     ctx.fill();
     ctx.strokeStyle = selected ? '#fbbf24' : 'rgba(255,255,255,0.2)';
     ctx.lineWidth = selected ? 3 : 1;
-    roundRect(ctx, 700, y, 440, 66, 10);
+    roundRect(ctx, 700, y, 440, 72, 10);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px system-ui, sans-serif';
-    ctx.fillText(f.name, 720, y + 26);
-    ctx.font = '14px system-ui, sans-serif';
+    ctx.font = 'bold 22px system-ui, sans-serif';
+    ctx.fillText(f.name, 720, y + 30);
+    ctx.font = '16px system-ui, sans-serif';
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText(f.blurb, 720, y + 48);
-    buttons.push({ id: f.id, x: 700, y, w: 440, h: 66 });
+    ctx.fillText(f.blurb, 720, y + 54);
+    buttons.push({ id: f.id, x: 700, y, w: 440, h: 72 });
   });
 
   // Squad stamina.
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 18px system-ui, sans-serif';
+  ctx.font = 'bold 20px system-ui, sans-serif';
   ctx.fillText('VOLTA FC — STAMINA', 700, 500);
   match.home.players.forEach((p, i) => {
-    const y = 522 + i * 26;
+    const y = 522 + i * 29;
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '15px system-ui, sans-serif';
+    ctx.font = '17px system-ui, sans-serif';
     ctx.fillText(`${p.number}  ${p.name}  (${p.role})`, 700, y);
     ctx.fillStyle = '#334155';
     ctx.fillRect(960, y - 9, 120, 9);
@@ -327,9 +328,9 @@ export function drawTacticsScreen(ctx, match, formationId) {
   roundRect(ctx, 120, 500, 460, 96, 10);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 20px system-ui, sans-serif';
+  ctx.font = 'bold 23px system-ui, sans-serif';
   ctx.fillText(`NEXT: ${oppClub.name}`, 140, 534);
-  ctx.font = '15px system-ui, sans-serif';
+  ctx.font = '17px system-ui, sans-serif';
   ctx.fillText(`"${oppClub.motto}" — difficulty ${'★'.repeat(round.difficulty)}`, 140, 564);
   ctx.fillStyle = '#fbbf24';
   roundRect(ctx, 120, 620, 460, 56, 10);
@@ -348,6 +349,17 @@ export function drawEndScreen(ctx, match, cupWon) {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.textAlign = 'center';
   if (cupWon) {
+    // Deterministic confetti over the dimmed pitch, so the win screen
+    // celebrates instead of sitting in empty dark space. Seeded
+    // positions (no Math.random), so staged screenshots reproduce.
+    const confettiColors = ['#fbbf24', '#14b8a6', '#f472b6', '#60a5fa', '#ffffff'];
+    for (let i = 0; i < 130; i++) {
+      const seed = i * 37.7;
+      ctx.fillStyle = confettiColors[i % confettiColors.length];
+      ctx.globalAlpha = 0.5;
+      ctx.fillRect((seed * 13.3) % VIEW_W, (seed * 7.9) % VIEW_H, 7, 5);
+    }
+    ctx.globalAlpha = 1;
     ctx.fillStyle = '#fbbf24';
     ctx.font = '900 64px system-ui, sans-serif';
     ctx.fillText('🏆  STORM CUP WON!', VIEW_W / 2, 220);

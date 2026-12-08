@@ -76,31 +76,37 @@ export function buildScene(name) {
   match.phase = 'play';
   resetKickoff(match, 'home');
   const shooter = match.home.players[4];
-  shooter.x = PITCH.x + PITCH.w - 300;
-  shooter.y = PITCH.y + PITCH.h / 2 - 40;
   shooter.stamina = 62;
+  // (The shooter's position is set after the formation spread below —
+  // the spread overwrites players[4], so placing him here would lose
+  // the striking position the shot is staged from.)
   const keeper = match.away.players[0];
   keeper.x = PITCH.x + PITCH.w - 24;
   keeper.y = PITCH.y + PITCH.h / 2 + 10;
   keeper.dive = -1;
   keeper.diveT = 0.5;
   keeper.stamina = 88;
-  // The shot itself: fast, rising, with a long visible trail that reads
-  // as a shot at thumbnail size — ball close to goal, keeper diving.
+  // The shot itself: fast, rising, struck from further out so the trail
+  // streaks across open pitch and the action cluster spans the middle
+  // of the frame instead of hugging the goal edge — at thumbnail size
+  // the V2 streak was a short dash in the far corner.
   match.ball.owner = null;
   shooter.hasBall = false;
-  match.ball.x = PITCH.x + PITCH.w - 170;
-  match.ball.y = PITCH.y + PITCH.h / 2 - 14;
-  match.ball.z = 34;
+  match.ball.x = PITCH.x + PITCH.w - 250;
+  match.ball.y = PITCH.y + PITCH.h / 2 - 10;
+  match.ball.z = 36;
   match.ball.vx = 640;
   match.ball.vy = 60;
   match.ball.vz = 40;
   match.ball.trail = [
-    { x: PITCH.x + PITCH.w - 296, y: PITCH.y + PITCH.h / 2 - 38, z: 14, t: 0.22 },
-    { x: PITCH.x + PITCH.w - 270, y: PITCH.y + PITCH.h / 2 - 33, z: 20, t: 0.2 },
-    { x: PITCH.x + PITCH.w - 244, y: PITCH.y + PITCH.h / 2 - 28, z: 25, t: 0.18 },
-    { x: PITCH.x + PITCH.w - 218, y: PITCH.y + PITCH.h / 2 - 22, z: 29, t: 0.16 },
-    { x: PITCH.x + PITCH.w - 194, y: PITCH.y + PITCH.h / 2 - 17, z: 32, t: 0.14 },
+    { x: PITCH.x + PITCH.w - 462, y: PITCH.y + PITCH.h / 2 - 46, z: 16, t: 0.22 },
+    { x: PITCH.x + PITCH.w - 436, y: PITCH.y + PITCH.h / 2 - 42, z: 19, t: 0.21 },
+    { x: PITCH.x + PITCH.w - 410, y: PITCH.y + PITCH.h / 2 - 38, z: 22, t: 0.2 },
+    { x: PITCH.x + PITCH.w - 384, y: PITCH.y + PITCH.h / 2 - 34, z: 25, t: 0.18 },
+    { x: PITCH.x + PITCH.w - 358, y: PITCH.y + PITCH.h / 2 - 30, z: 28, t: 0.17 },
+    { x: PITCH.x + PITCH.w - 332, y: PITCH.y + PITCH.h / 2 - 26, z: 30, t: 0.16 },
+    { x: PITCH.x + PITCH.w - 306, y: PITCH.y + PITCH.h / 2 - 22, z: 32, t: 0.15 },
+    { x: PITCH.x + PITCH.w - 280, y: PITCH.y + PITCH.h / 2 - 18, z: 34, t: 0.14 },
   ];
   match.ball.shotBy = shooter;
   match.crowd = 82;
@@ -110,7 +116,7 @@ export function buildScene(name) {
   logEvent(match, 'A gust blows across the pitch!');
   // Spread the outfield players into a believable mid-match shape.
   const spots = [
-    [0.42, 0.30], [0.46, 0.72], [0.58, 0.45], [0.70, 0.60],
+    [0.42, 0.30], [0.46, 0.72], [0.55, 0.62], [0.70, 0.60],
   ];
   match.home.players.slice(1).forEach((p, i) => {
     p.x = PITCH.x + spots[i][0] * PITCH.w;
@@ -118,13 +124,19 @@ export function buildScene(name) {
     p.stamina = [78, 84, 71, 66][i];
   });
   const awaySpots = [
-    [0.62, 0.30], [0.66, 0.68], [0.74, 0.42], [0.82, 0.66],
+    [0.62, 0.30], [0.66, 0.68], [0.68, 0.24], [0.82, 0.66],
   ];
   match.away.players.slice(1).forEach((p, i) => {
     p.x = PITCH.x + awaySpots[i][0] * PITCH.w;
     p.y = PITCH.y + awaySpots[i][1] * PITCH.h;
     p.stamina = [80, 76, 69, 58][i];
   });
+  // The striker who just hit the shot, placed last so the spread above
+  // cannot move him: he stands at the start of the ball's trail, ringed
+  // as the controlled player, so shooter + streak + ball + diving
+  // keeper read as one action.
+  shooter.x = PITCH.x + PITCH.w - 470;
+  shooter.y = PITCH.y + PITCH.h / 2 - 50;
   match.controlled = shooter;
   return { screen: 'match', match, formationId: 'volt-2-1-1' };
 }
