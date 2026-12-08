@@ -1,0 +1,129 @@
+// VOLTA STORM — staged screenshot scenes: the `scene` page parameter
+// freezes a reproducible moment so every screenshot is deterministic.
+// One job: set up each of the four scenes. No live gameplay here.
+
+import { PITCH } from './config.js';
+import { createMatch, logEvent, resetKickoff } from './state.js';
+import { giveBall } from './ball.js';
+
+export const SCENES = ['cover', 'tactics', 'goal', 'trophy'];
+
+/**
+ * Build the frozen state for a scene. Returns { screen, match, formationId }.
+ * The live game calls this too, so a scene is a real render of the game.
+ */
+export function buildScene(name) {
+  if (name === 'tactics') {
+    const match = createMatch(2, 'volt-2-1-1');
+    match.home.players.forEach((p, i) => { p.stamina = [92, 84, 76, 88, 95][i]; });
+    return { screen: 'tactics', match, formationId: 'volt-2-1-1' };
+  }
+
+  if (name === 'goal') {
+    const match = createMatch(1, 'volt-2-1-1');
+    match.scoreHome = 2;
+    match.scoreAway = 1;
+    match.clockMinutes = 67;
+    match.clockSeconds = 12;
+    // Ball inside the net, right goal.
+    match.ball.owner = null;
+    match.ball.x = PITCH.x + PITCH.w + 14;
+    match.ball.y = PITCH.y + PITCH.h / 2 - 8;
+    match.ball.z = 0;
+    match.ball.vx = 0;
+    match.ball.vy = 0;
+    match.ball.trail = [];
+    match.crowd = 100;
+    match.flash = 0.9;
+    match.banner = { text: 'GOAL!', sub: 'Dara Spark scores for Volta FC!', t: 2.2 };
+    match.phase = 'goal';
+    logEvent(match, 'GOAL! Dara Spark scores for Volta FC!');
+    logEvent(match, 'Lena Bolt threads the pass through.');
+    // Scorer celebrating near the goal, keeper beaten on the ground.
+    const scorer = match.home.players[4];
+    scorer.x = PITCH.x + PITCH.w - 120;
+    scorer.y = PITCH.y + PITCH.h / 2 - 60;
+    const keeper = match.away.players[0];
+    keeper.x = PITCH.x + PITCH.w - 30;
+    keeper.y = PITCH.y + PITCH.h / 2 + 40;
+    keeper.dive = 1;
+    keeper.diveT = 0.5;
+    return { screen: 'match', match, formationId: 'volt-2-1-1' };
+  }
+
+  if (name === 'trophy') {
+    const match = createMatch(2, 'volt-2-1-1');
+    match.scoreHome = 3;
+    match.scoreAway = 1;
+    match.clockMinutes = 90;
+    match.clockSeconds = 0;
+    match.winner = 'home';
+    match.phase = 'fulltime';
+    match.crowd = 100;
+    match.flash = 0.4;
+    logEvent(match, 'Full time — Volta FC win the Storm Cup!');
+    logEvent(match, 'GOAL! Dara Spark scores for Volta FC!');
+    return { screen: 'trophy', match, formationId: 'volt-2-1-1', cupWon: true };
+  }
+
+  // Cover: mid-match, a shot on goal in flight with its trail, the keeper
+  // diving, 2-1 to Volta FC at 78:41, rain and floodlights, stands full.
+  const match = createMatch(0, 'volt-2-1-1');
+  match.scoreHome = 2;
+  match.scoreAway = 1;
+  match.clockMinutes = 78;
+  match.clockSeconds = 41;
+  match.phase = 'play';
+  resetKickoff(match, 'home');
+  const shooter = match.home.players[4];
+  shooter.x = PITCH.x + PITCH.w - 300;
+  shooter.y = PITCH.y + PITCH.h / 2 - 40;
+  shooter.stamina = 62;
+  const keeper = match.away.players[0];
+  keeper.x = PITCH.x + PITCH.w - 24;
+  keeper.y = PITCH.y + PITCH.h / 2 + 10;
+  keeper.dive = -1;
+  keeper.diveT = 0.5;
+  keeper.stamina = 88;
+  // The shot itself: fast, rising, with a trail.
+  match.ball.owner = null;
+  shooter.hasBall = false;
+  match.ball.x = PITCH.x + PITCH.w - 210;
+  match.ball.y = PITCH.y + PITCH.h / 2 - 18;
+  match.ball.z = 26;
+  match.ball.vx = 640;
+  match.ball.vy = 60;
+  match.ball.vz = 40;
+  match.ball.trail = [
+    { x: PITCH.x + PITCH.w - 300, y: PITCH.y + PITCH.h / 2 - 34, z: 18, t: 0.2 },
+    { x: PITCH.x + PITCH.w - 272, y: PITCH.y + PITCH.h / 2 - 29, z: 22, t: 0.16 },
+    { x: PITCH.x + PITCH.w - 244, y: PITCH.y + PITCH.h / 2 - 24, z: 24, t: 0.12 },
+  ];
+  match.ball.shotBy = shooter;
+  match.crowd = 82;
+  match.gust = 1;
+  logEvent(match, 'GOAL! Lena Bolt scores for Volta FC!');
+  logEvent(match, 'Dara Spark shoots — the keeper dives!');
+  logEvent(match, 'A gust blows across the pitch!');
+  // Spread the outfield players into a believable mid-match shape.
+  const spots = [
+    [0.42, 0.30], [0.46, 0.72], [0.58, 0.45], [0.70, 0.60],
+  ];
+  match.home.players.slice(1).forEach((p, i) => {
+    p.x = PITCH.x + spots[i][0] * PITCH.w;
+    p.y = PITCH.y + spots[i][1] * PITCH.h;
+    p.stamina = [78, 84, 71, 66][i];
+  });
+  const awaySpots = [
+    [0.62, 0.30], [0.66, 0.68], [0.74, 0.42], [0.82, 0.66],
+  ];
+  match.away.players.slice(1).forEach((p, i) => {
+    p.x = PITCH.x + awaySpots[i][0] * PITCH.w;
+    p.y = PITCH.y + awaySpots[i][1] * PITCH.h;
+    p.stamina = [80, 76, 69, 58][i];
+  });
+  match.controlled = shooter;
+  return { screen: 'match', match, formationId: 'volt-2-1-1' };
+}
+
+export { giveBall };
