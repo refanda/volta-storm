@@ -26,7 +26,10 @@ export function drawStands(ctx, excitement) {
 }
 
 function crowdDotColor(i) {
-  const palette = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#e2e8f0', '#a78bfa'];
+  // Restrained crowd: mostly dark slate tones a shade above the stand
+  // background, with sparse muted accents — the stands stay full, but the
+  // pitch, not confetti noise, dominates the frame at thumbnail size.
+  const palette = ['#2b3355', '#343d63', '#232a47', '#2b3355', '#8a6d3b', '#3f6d6b', '#343d63', '#7c4a5a', '#232a47', '#5b5f7a'];
   return palette[i % palette.length];
 }
 

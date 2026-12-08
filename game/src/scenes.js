@@ -85,19 +85,22 @@ export function buildScene(name) {
   keeper.dive = -1;
   keeper.diveT = 0.5;
   keeper.stamina = 88;
-  // The shot itself: fast, rising, with a trail.
+  // The shot itself: fast, rising, with a long visible trail that reads
+  // as a shot at thumbnail size — ball close to goal, keeper diving.
   match.ball.owner = null;
   shooter.hasBall = false;
-  match.ball.x = PITCH.x + PITCH.w - 210;
-  match.ball.y = PITCH.y + PITCH.h / 2 - 18;
-  match.ball.z = 26;
+  match.ball.x = PITCH.x + PITCH.w - 170;
+  match.ball.y = PITCH.y + PITCH.h / 2 - 14;
+  match.ball.z = 34;
   match.ball.vx = 640;
   match.ball.vy = 60;
   match.ball.vz = 40;
   match.ball.trail = [
-    { x: PITCH.x + PITCH.w - 300, y: PITCH.y + PITCH.h / 2 - 34, z: 18, t: 0.2 },
-    { x: PITCH.x + PITCH.w - 272, y: PITCH.y + PITCH.h / 2 - 29, z: 22, t: 0.16 },
-    { x: PITCH.x + PITCH.w - 244, y: PITCH.y + PITCH.h / 2 - 24, z: 24, t: 0.12 },
+    { x: PITCH.x + PITCH.w - 296, y: PITCH.y + PITCH.h / 2 - 38, z: 14, t: 0.22 },
+    { x: PITCH.x + PITCH.w - 270, y: PITCH.y + PITCH.h / 2 - 33, z: 20, t: 0.2 },
+    { x: PITCH.x + PITCH.w - 244, y: PITCH.y + PITCH.h / 2 - 28, z: 25, t: 0.18 },
+    { x: PITCH.x + PITCH.w - 218, y: PITCH.y + PITCH.h / 2 - 22, z: 29, t: 0.16 },
+    { x: PITCH.x + PITCH.w - 194, y: PITCH.y + PITCH.h / 2 - 17, z: 32, t: 0.14 },
   ];
   match.ball.shotBy = shooter;
   match.crowd = 82;

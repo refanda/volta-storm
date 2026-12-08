@@ -85,17 +85,17 @@ export function drawControlsDiagram(ctx) {
 export function drawMatchLog(ctx, match) {
   ctx.save();
   ctx.fillStyle = 'rgba(8,12,30,0.78)';
-  roundRect(ctx, VIEW_W - 268, VIEW_H - 138, 252, 122, 10);
+  roundRect(ctx, VIEW_W - 304, VIEW_H - 138, 288, 122, 10);
   ctx.fill();
   ctx.fillStyle = '#fbbf24';
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('MATCH LOG', VIEW_W - 254, VIEW_H - 118);
+  ctx.fillText('MATCH LOG', VIEW_W - 290, VIEW_H - 118);
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '12px system-ui, sans-serif';
   match.log.slice(0, 5).forEach((line, i) => {
-    ctx.fillText(truncate(line, 34), VIEW_W - 254, VIEW_H - 96 + i * 18);
+    ctx.fillText(truncate(line, 42), VIEW_W - 290, VIEW_H - 96 + i * 18);
   });
   ctx.restore();
 }
@@ -162,38 +162,53 @@ function drawPlayer(ctx, match, p) {
     ctx.arc(p.x, p.y, 20, 0, Math.PI * 2);
     ctx.stroke();
   }
-  // Keeper dive shifts the disc.
-  const dx = p.dive !== 0 ? p.dive * 18 : 0;
-  const dy = p.dive !== 0 ? 10 : 0;
-  // Shadow.
+  // Keeper dive: stretch the disc into a lunge toward the ball, with a
+  // faint smear behind it, so the dive reads at a glance instead of a
+  // small sideways shift nobody can see.
+  const diving = p.dive !== 0;
+  const dx = diving ? p.dive * 24 : 0;
+  const dy = diving ? 12 : 0;
+  const cx = p.x + dx;
+  const cy = p.y + dy;
+  // Shadow under the body.
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(p.x, p.y + 10, 12, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 10, diving ? 20 : 12, 5, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Disc with shirt number.
+  // Motion smear behind a diving keeper.
+  if (diving) {
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath();
+    ctx.ellipse(p.x + p.dive * 6, p.y + 4, 16, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // Disc (stretched when diving) with shirt number.
   ctx.fillStyle = p.color;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(p.x + dx, p.y + dy, 13, 0, Math.PI * 2);
+  if (diving) ctx.ellipse(cx, cy, 24, 10, 0, 0, Math.PI * 2);
+  else ctx.arc(cx, cy, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 12px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(p.number), p.x + dx, p.y + dy + 0.5);
-  // Stamina bar beneath.
+  ctx.fillText(String(p.number), cx, cy + 0.5);
+  // Stamina bar beneath (follows the body).
   const bw = 26;
   ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.fillRect(p.x - bw / 2, p.y + 17, bw, 4);
+  ctx.fillRect(cx - bw / 2, cy + 17, bw, 4);
   ctx.fillStyle = p.stamina < 30 ? '#ef4444' : '#4ade80';
-  ctx.fillRect(p.x - bw / 2, p.y + 17, bw * (p.stamina / 100), 4);
+  ctx.fillRect(cx - bw / 2, cy + 17, bw * (p.stamina / 100), 4);
   // Name tag for the ball carrier.
   if (p.hasBall) {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px system-ui, sans-serif';
-    ctx.fillText(p.name, p.x, p.y - 26);
+    ctx.fillText(p.name, cx, cy - 26);
   }
   ctx.restore();
 }

@@ -244,11 +244,34 @@ export function scoreGoal(match, team) {
 
 export function drawBall(ctx, match) {
   const ball = match.ball;
-  // Trail.
-  for (const t of ball.trail) {
-    ctx.fillStyle = `rgba(255,255,255,${(t.t / 0.22) * 0.35})`;
+  const speed = Math.hypot(ball.vx, ball.vy);
+  const fast = speed > 260 || ball.z > 0;
+  // Trail: one connected streak from the oldest trail point to the ball,
+  // widening and brightening toward the ball — a fast ball must read as a
+  // shot at thumbnail size, not as a speck.
+  const pts = [...ball.trail, { x: ball.x, y: ball.y - ball.z, z: ball.z, t: 0.22 }];
+  if (pts.length > 1) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      const f = i / pts.length; // 0 = oldest, 1 = the ball
+      ctx.strokeStyle = `rgba(255,255,255,${(0.15 + 0.6 * f).toFixed(3)})`;
+      ctx.lineWidth = 2 + 6 * f;
+      ctx.beginPath();
+      ctx.moveTo(pts[i - 1].x, pts[i - 1].y - pts[i - 1].z);
+      ctx.lineTo(pts[i].x, pts[i].y - pts[i].z);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // Soft glow around a fast or rising ball so it reads at speed.
+  if (fast) {
+    const glow = ctx.createRadialGradient(ball.x, ball.y - ball.z, 2, ball.x, ball.y - ball.z, 26);
+    glow.addColorStop(0, 'rgba(255,255,255,0.5)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(t.x, t.y - t.z, 5, 0, Math.PI * 2);
+    ctx.arc(ball.x, ball.y - ball.z, 26, 0, Math.PI * 2);
     ctx.fill();
   }
   // Shadow shrinks as the ball rises.
@@ -257,12 +280,13 @@ export function drawBall(ctx, match) {
   ctx.beginPath();
   ctx.ellipse(ball.x, ball.y + 4, shadowR, shadowR * 0.45, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Ball.
+  // Ball: drawn a touch larger when fast so it reads at speed.
+  const r = fast ? 11 : BALL_RADIUS;
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#111827';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(ball.x, ball.y - ball.z, BALL_RADIUS, 0, Math.PI * 2);
+  ctx.arc(ball.x, ball.y - ball.z, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#111827';
