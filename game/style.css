@@ -1,0 +1,38 @@
+/* VOLTA STORM — page style: a dark night frame around the pitch. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #070a18;
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+}
+
+canvas {
+  display: block;
+  width: min(1280px, 100vw);
+  height: auto;
+  border: 0;
+  background: #0b1026;
+}
+
+.hint {
+  margin: 0;
+  max-width: 1280px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #94a3b8;
+  text-align: center;
+}
